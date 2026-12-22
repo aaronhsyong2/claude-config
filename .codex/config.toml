@@ -53,3 +53,11 @@ config_file = "agents/type-design-analyzer.toml"
 [agents.code-simplifier]
 description = "Identifies safe simplifications without changing behavior."
 config_file = "agents/code-simplifier.toml"
+
+[agents.explorer]
+description = "Read-only codebase explorer that traces execution paths and cites evidence. Use to gather facts before changing code."
+config_file = "agents/explorer.toml"
+
+[agents.docs-researcher]
+description = "Read-only documentation researcher that verifies APIs, framework behavior, and release-note claims against primary sources."
+config_file = "agents/docs-researcher.toml"

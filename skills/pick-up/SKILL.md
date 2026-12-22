@@ -32,7 +32,9 @@ If either label is missing, stop and tell the user to run `/triage` on the issue
 
 Look for an "Agent Brief" comment on the issue (posted by `/triage`). Extract: summary, current/desired behavior, acceptance criteria, out of scope, and why it's `ready-for-human` (if applicable).
 
-If no agent brief exists, ask the user whether to proceed with just the issue body or run `/triage` first.
+For a ready `/to-tickets` issue without a separate brief, use its “What to build” section and acceptance checklist as the brief. Preserve any human decision or access requirements.
+
+If neither form of brief exists, ask the user whether to proceed with just the issue body or run `/triage` first.
 
 ### 4. Check blockers
 

@@ -15,7 +15,7 @@ This skill sits between `/to-tickets` and `/pick-up` in the pipeline:
 
 `/triage` is deliberately not in this chain: it is the on-ramp for issues you
 did not create (inbound bugs, feature requests). Tickets `/to-tickets` produced
-already carry `ready-for-agent`, so they go straight to `/pick-up`.
+already carry a category and readiness state, so they go straight to `/pick-up`.
 
 See [FORMAT.md](FORMAT.md) for the PR plan document format (contract with the orchestrator).
 See [SOURCES.md](SOURCES.md) for supported issue sources and configuration.
@@ -105,7 +105,7 @@ The document MUST follow the format in [FORMAT.md](FORMAT.md) exactly — the or
 
 After writing, remind the user:
 
-- Next step: `/triage` each issue (or batch triage the epic)
+- Next step: use `/pick-up` for ready tickets and `/triage` for unclassified issues.
 - The PR plan is now the source of truth for orchestrated execution
 - Changes to grouping require updating this document
 

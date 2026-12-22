@@ -10,6 +10,8 @@ claude-config/
 ├── settings.json              # Permissions, hooks, plugins, thinking toggle
 ├── CLAUDE.md                  # Global instructions (browsing, agent house style)
 ├── agents/                    # Domain agents + vendored review specialists
+│   ├── explorer.md            # Read-only execution path tracing
+│   ├── docs-researcher.md     # Primary-source documentation checks
 │   ├── backend.md             # Server-side logic, APIs, services
 │   ├── frontend.md            # Client/UI code, components, pages
 │   ├── database.md            # Schema, migrations, data layer
@@ -97,6 +99,7 @@ claude-config/
 │   │   ├── examples/
 │   │   └── scripts/
 │   │
+│   ├── setup-matt-pocock-skills/ # Local Matt Pocock install, adapted for both clients
 │   │                          # --- vendored from mattpocock/skills @ 5b15a47 ---
 │   ├── triage/                # Issue state machine + agent-ready briefs
 │   │   ├── SKILL.md
@@ -350,13 +353,13 @@ Review side:
 
 | Source | Skills | Install Method |
 |--------|--------|----------------|
-| **This repo (own)** | `/pick-up`, `/learn-obsidian`, `/obsidian`, `/plan-tasks`, `/project-docs`, `/to-pr-plan`, `/prp-plan-team`, `/prp-implement-team`, `/write-a-skill`, `/zoom-out` + 15 agents | Sync in Step 4 |
+| **This repo (own)** | `/pick-up`, `/learn-obsidian`, `/obsidian`, `/plan-tasks`, `/project-docs`, `/to-pr-plan`, `/prp-plan-team`, `/prp-implement-team`, `/write-a-skill`, `/zoom-out` + 17 agents | Sync in Step 4 |
 | **Agent-Native** | `/visual-plan`, `/visual-recap`, `/visual-docs` | Sync in Step 4; `visual-docs` needs a one-time `npm install` in `skills/visual-docs/scripts/`. Refresh with `npx @agent-native/core@latest skills update <name>` |
 | **This repo (vendored, ECC)** | `/ecc-code-review`, `/ecc-review-pr`, `/strategic-compact` | Sync in Step 4 |
 | **This repo (vendored, Matt Pocock)** | `/triage`, `/to-spec`, `/to-tickets`, `/diagnosing-bugs`, `/grill-with-docs`, `/grilling`, `/domain-modeling`, `/codebase-design`, `/improve-codebase-architecture`, `/tdd`, `/wayfinder`, `/prototype`, `/research`, `/resolving-merge-conflicts`, `/writing-for-agents` | Sync in Step 4 — see below |
 | **This repo (vendored, pstack)** | `/why`, `/how`, `/blast-radius`, `/show-me-your-work` + the `unslop` rule | Sync in Step 4 — see below |
 | **This repo (vendored, caveman)** | `/caveman`, `/caveman-commit`, `/caveman-review`, `/caveman-compress`, `/caveman-help` | Sync in Step 4 — needs `hooks/caveman-*.js` and the two `settings.json` hook entries |
-| **Matt Pocock (external)** | `/setup-matt-pocock-skills` | Still symlinked from `~/.agents/skills/` — run per repo before the engineering flows |
+| **Matt Pocock (vendored setup)** | `/setup-matt-pocock-skills` | Sync in Step 4 and run once per project |
 
 ## Upstream Sources
 
@@ -409,11 +412,18 @@ in this repo. Both clients use the same references.
 
 See the [sync review](docs/reference/agent-sync.md) for migration priorities.
 
-### External symlinks — managed outside this repo
+### Consolidated workflows
 
-| Path | Source | Provides |
-|------|--------|----------|
-| `~/.claude/skills/setup-matt-pocock-skills` | `~/.agents/skills/` | Per-repo config for the engineering pipeline. Run once per repo |
+The setup skill was imported from the existing local Matt Pocock installation.
+Use `grilling` for `grill-me`, `to-spec` for `to-prd`, and `to-tickets` for
+`to-issues`. For the other six legacy `source-command-*` skills, use the same
+name without the prefix. Keep the canonical skills and command adapters installed
+before moving legacy copies outside skill discovery paths.
+
+Use `code-reviewer` for PR reviews and `docs-researcher` for documentation checks.
+When upgrading, back up and remove any old `[agents.reviewer]` and
+`[agents.docs_researcher]` registrations and the obsolete `reviewer.toml`.
+Preserve `docs-researcher.toml` for the new registration.
 
 ### Referenced but not adopted
 
@@ -498,7 +508,6 @@ These are managed elsewhere or are transient — don't version them:
 
 - `~/.claude.json` — MCP server definitions, session state, and OAuth material.
   Reproduce the servers with Step 3 instead; never commit this file
-- `~/.agents/skills/source-command-*` — upstream sources for the Matt Pocock commands
 - `~/.claude/plugins/` — Plugin cache/data (managed by `claude plugin`). Nothing
   is installed; the directory only holds the two Anthropic marketplace clones
 - `~/.claude/sessions/`, `session-data/`, `history.jsonl` — Personal session data
@@ -509,7 +518,6 @@ Present in `~/.claude/` on this machine, deliberately absent from the repo:
 
 | Path | Why |
 |------|-----|
-| `skills/setup-matt-pocock-skills` | Symlink to `~/.agents/skills/`, run once per repo |
 | One project-specific pre-deploy skill | Names a client project; the repo is project-agnostic |
 
 ### Removed hard dependencies

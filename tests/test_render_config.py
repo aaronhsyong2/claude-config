@@ -108,6 +108,19 @@ class RenderTest(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     render(self.home)
 
+    def test_read_only_roles_are_registered_once_and_inherit_model(self):
+        files = render(self.home)
+        registry = tomllib.loads((ROOT / ".codex/config.toml").read_text())["agents"]
+        for name in ("explorer", "docs-researcher", "code-reviewer"):
+            registration = registry[name]
+            role = tomllib.loads(files[self.home / ".codex" / registration["config_file"]].decode())
+            self.assertEqual(role["name"], name)
+            self.assertEqual(role["sandbox_mode"], "read-only")
+            self.assertNotIn("model", role)
+            self.assertEqual(role["description"], registration["description"])
+        self.assertNotIn("docs_researcher", registry)
+        self.assertNotIn("reviewer", registry)
+
     def test_roles_are_self_contained(self):
         files = render(self.home)
         for adapter in (ROOT / ".codex/agents").glob("*.toml"):

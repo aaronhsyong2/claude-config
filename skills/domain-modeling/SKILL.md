@@ -9,15 +9,19 @@ Actively build and sharpen the project's domain model as you design. This is the
 
 ## File structure
 
+Follow the decision paths and numbering recorded in `docs/agents/domain.md`.
+Otherwise continue the existing ADR directory and sequence, including legacy
+`docs/adr/`. Use the examples below for projects starting from scratch.
+
 Most repos have a single context:
 
 ```
 /
 ├── CONTEXT.md
 ├── docs/
-│   └── adr/
-│       ├── 0001-event-sourced-orders.md
-│       └── 0002-postgres-for-write-model.md
+│   └── decisions/
+│       ├── 001-event-sourced-orders.md
+│       └── 002-postgres-for-write-model.md
 └── src/
 ```
 
@@ -27,7 +31,7 @@ If a `CONTEXT-MAP.md` exists at the root, the repo has multiple contexts. The ma
 /
 ├── CONTEXT-MAP.md
 ├── docs/
-│   └── adr/                          ← system-wide decisions
+│   └── decisions/                    ← system-wide decisions
 ├── src/
 │   ├── ordering/
 │   │   ├── CONTEXT.md
@@ -37,7 +41,7 @@ If a `CONTEXT-MAP.md` exists at the root, the repo has multiple contexts. The ma
 │       └── docs/decisions/
 ```
 
-Create files lazily: only when you have something to write. If no `CONTEXT.md` exists, create one when the first term is resolved. If no `docs/decisions/` exists, create it when the first ADR is needed.
+Create files lazily: only when you have something to write. If no `CONTEXT.md` exists, create one when the first term is resolved. Create the chosen decision directory only when the first ADR is needed.
 
 ## During the session
 

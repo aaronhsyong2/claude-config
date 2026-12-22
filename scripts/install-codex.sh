@@ -137,7 +137,7 @@ ensure_config() {
   ensure_table_key "$target_config" '[features]' 'multi_agent = true'
   ensure_table_key "$target_config" '[agents]' 'max_concurrent_threads_per_session = 6'
 
-  for role_name in backend database docs frontend test code-reviewer comment-analyzer pr-test-analyzer silent-failure-hunter type-design-analyzer code-simplifier; do
+  for role_name in backend database docs frontend test code-reviewer comment-analyzer pr-test-analyzer silent-failure-hunter type-design-analyzer code-simplifier explorer docs-researcher; do
     if grep -Fq "[agents.$role_name]" "$target_config"; then
       continue
     fi

@@ -126,7 +126,7 @@ class ExistingCodex(Base):
             "[agents.docs] # header note\n"
             'description = "old"  # why\n'
             'model = "custom"\n'
-            "[agents.explorer]\n"
+            "[agents.personal]\n"
             'description = "mine"\n'
         )
         self.put(self.codex, text)
@@ -136,7 +136,7 @@ class ExistingCodex(Base):
             self.assertEqual(data["agents"][name]["description"], role["description"])
             self.assertEqual(data["agents"][name]["config_file"], role["config_file"])
         self.assertEqual(data["agents"]["docs"]["model"], "custom")
-        self.assertEqual(data["agents"]["explorer"], {"description": "mine"})
+        self.assertEqual(data["agents"]["personal"], {"description": "mine"})
         self.assertEqual(data["sandbox_mode"], "read-only")
         for absent in ("approval_policy", "web_search", "features"):
             self.assertNotIn(absent, data)

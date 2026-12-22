@@ -6,7 +6,7 @@ tags:
   - dependencies
   - pipeline
 created: 2026-05-02
-updated: 2026-08-26
+updated: 2026-12-23
 status: active
 related:
   - "[Claude Orchestrator PRD](../guide/claude-orchestrator-prd.md)" (archived)
@@ -39,13 +39,13 @@ same set works across any project.
 `/triage` is deliberately **not** in this chain. It is the on-ramp for issues
 you did *not* create — inbound bug reports and feature requests — which it turns
 into agent-ready issues that `/pick-up` then routes. Tickets produced by
-`/to-tickets` already carry `ready-for-agent`, so triaging them is redundant.
+`/to-tickets` already carry a category and readiness state.
 
 ## Prerequisite
 
 ### `/setup-matt-pocock-skills`
 
-Still external — symlinked from `~/.agents/skills/`, not vendored into this repo.
+The [setup skill](../../skills/setup-matt-pocock-skills/SKILL.md) ships with both clients.
 
 Configures three things per repo, written to `docs/agents/`:
 
@@ -73,7 +73,7 @@ the same five roles, so no translation layer is needed:
 | `ready-for-human` | Requires human implementation |
 | `wontfix` | Will not be actioned |
 
-`/to-tickets` applies `ready-for-agent` on publish. `/pick-up` routes on the
+`/to-tickets` applies `ready-for-agent` for independent work or `ready-for-human` when human input is required. `/pick-up` routes on the
 `category` + `state` pair.
 
 ## Skills by Source
@@ -242,15 +242,14 @@ To confirm no skill points at something that does not exist:
 have=$( (ls commands/*.md | sed 's|commands/||;s|\.md$||'; \
          ls -d skills/*/ | sed 's|skills/||;s|/$||') | sort -u )
 # Built-ins, externally-provided commands, and URL routes that look like commands.
-allow='tmp|code-review|compact|mcp|plan|settings|command|word|setup-matt-pocock-skills|board|queue'
+allow='tmp|code-review|compact|mcp|plan|settings|command|word|board|queue'
 grep -rhoE '`/[a-z][a-z0-9-]{2,}`' skills commands rules docs --include='*.md' \
   | tr -d '`/' | sort -u | grep -vxE "$allow" \
   | while read -r r; do echo "$have" | grep -qx "$r" || echo "DANGLING: /$r"; done
 ```
 
 The allowlist covers Claude Code built-ins (`/compact`, `/mcp`, `/plan`,
-`/code-review`), `/setup-matt-pocock-skills` (symlinked from `~/.agents/skills/`,
-see the Prerequisite section), Pi's own commands (`/board`, `/queue`, referenced
+`/code-review`), Pi's own commands (`/board`, `/queue`, referenced
 by `/plan-tasks`), and a few strings that only look like commands: `/settings` is
 a URL route in a `/prototype` example, `/command` and `/word` appear in this
 document's own prose, and `/tmp` is a filesystem path in `/improve-codebase-architecture`.
