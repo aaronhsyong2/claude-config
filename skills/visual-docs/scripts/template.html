@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<style>
+{{THEME_CSS}}
+</style>
+</head>
+<body>
+<header class="vd-topbar">
+  <div class="vd-topbar__lead">
+    <span class="vd-mode-badge" data-mode="{{MODE}}">{{MODE}}</span>
+    <div class="vd-titles">
+      <h1 class="vd-title">{{TITLE}}</h1>
+      <p class="vd-meta">{{META}}</p>
+    </div>
+  </div>
+  <div class="vd-topbar__actions">
+    <label class="vd-search">
+      <span data-icon="search"></span>
+      <input id="vd-search" type="search" placeholder="Filter sections" aria-label="Filter sections">
+    </label>
+    <button type="button" class="vd-btn" id="vd-collapse-all">Collapse all</button>
+    <button type="button" class="vd-btn" id="vd-theme">Theme</button>
+  </div>
+</header>
+<div class="vd-layout">
+  <nav class="vd-toc" aria-label="Table of contents">
+    <p class="vd-toc__head">Contents</p>
+    {{TOC}}
+  </nav>
+  <main class="vd-main">
+    <article class="vd-article">
+{{CONTENT}}
+    </article>
+  </main>
+</div>
+{{MERMAID}}
+<script>
+{{RUNTIME_JS}}
+</script>
+</body>
+</html>

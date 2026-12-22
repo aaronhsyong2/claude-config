@@ -58,8 +58,8 @@ One-paragraph orientation before the parts.
 ## Build
 
 ```bash
-node skills/visual-docs/scripts/build.mjs docs-visual/auth-spec --out auth-spec.html --open
-node skills/visual-docs/scripts/build.mjs docs-visual/auth-spec --watch   # iterate
+node "<skill-dir>/scripts/build.mjs" docs-visual/auth-spec --out auth-spec.html --open
+node "<skill-dir>/scripts/build.mjs" docs-visual/auth-spec --watch   # iterate
 ```
 
 The directory form looks for `index.md` first; if absent it falls back to the

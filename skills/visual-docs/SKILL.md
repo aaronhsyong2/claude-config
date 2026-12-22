@@ -60,9 +60,12 @@ Skip it for a one-paragraph answer or a trivial note; just write Markdown.
 
 ## Workflow
 
+`<skill-dir>` below is the directory containing this `SKILL.md`. Replace it with
+that absolute path, and run the commands from the project being documented.
+
 1. Decide the mode (`doc`, `plan`, `recap`) and whether it is single-file or a
    multi-file spec set. For multi-file specs read `references/multi-file-specs.md`.
-2. One-time setup per machine: `cd skills/visual-docs/scripts && npm install`
+2. One-time setup per machine: `npm install --prefix "<skill-dir>/scripts"`
    (vendors all deps; the build itself runs offline afterward).
 3. Author the source under a doc directory:
    - `docs-visual/<slug>/index.md` to check it into a repo, **or**
@@ -73,7 +76,7 @@ Skip it for a one-paragraph answer or a trivial note; just write Markdown.
    only if a UI plan needs mockups.
 4. Build:
    ```bash
-   node skills/visual-docs/scripts/build.mjs <dir> --out <slug>.html --open
+   node "<skill-dir>/scripts/build.mjs" <dir> --out <slug>.html --open
    ```
    Use `--watch` while iterating. Report the output path to the user.
 5. Before handoff, open the HTML and check it: sections collapse, TOC + search
@@ -90,4 +93,4 @@ wrapping, TOC) → one HTML file with `assets/theme.css`, `assets/runtime.js`, a
 (only if the doc uses Mermaid) the vendored `mermaid.min.js` inlined.
 
 A worked multi-file example lives in `examples/spec-demo/`; build it with
-`cd scripts && npm run demo`.
+`npm run demo --prefix "<skill-dir>/scripts"`.

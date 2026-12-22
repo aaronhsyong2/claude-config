@@ -54,7 +54,9 @@ export function highlightLines(code, lang) {
   }
   const lines = splitHighlightedLines(value);
   const html = lines
-    .map((line, idx) => `<span class="vd-line" data-line="${idx + 1}">${line}</span>`)
-    .join('\n');
+    // The newline stays inside the block span: copied text keeps its line breaks,
+    // and <pre> does not render a blank row between spans.
+    .map((line, idx) => `<span class="vd-line" data-line="${idx + 1}">${line}\n</span>`)
+    .join('');
   return { html, language, count: lines.length };
 }

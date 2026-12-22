@@ -23,7 +23,7 @@ The only new table is `refresh_token`. Access tokens are not stored.
 ### Annotated implementation
 
 :::annotated-code{file=src/auth.ts lang=ts}
-- 3-6: config constants — the 15-minute access TTL lives here
-- 9-14: `issueTokens` signs the access JWT and returns both tokens
+- 4-6: config constants — the 15-minute access TTL lives here
+- 8-14: `issueTokens` signs the access JWT and returns both tokens
 - 17: refresh tokens are hashed before they ever touch the DB
 :::

@@ -137,9 +137,12 @@ function buildPage({ meta, html, toc, usesMermaid }) {
   }
 
   const mode = meta.mode || 'doc';
+  // YAML parses an unquoted ISO date into a Date at UTC midnight.
+  const updated =
+    meta.updated instanceof Date ? meta.updated.toISOString().slice(0, 10) : meta.updated;
   const metaLine = [
     meta.subtitle ? escapeHtml(meta.subtitle) : '',
-    meta.updated ? `Updated ${escapeHtml(meta.updated)}` : '',
+    updated ? `Updated ${escapeHtml(updated)}` : '',
   ]
     .filter(Boolean)
     .join(' · ');
