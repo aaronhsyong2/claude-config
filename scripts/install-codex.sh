@@ -5,6 +5,7 @@ set -eu
 REPO_ROOT=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 TARGET=${CODEX_HOME:-"$HOME/.codex"}
 MODE=install
+explicit_target=false
 
 usage() {
   printf 'Usage: %s [--target DIR] [--dry-run|--check]\n' "$0"
@@ -14,6 +15,7 @@ while test "$#" -gt 0; do
   case "$1" in
     --target)
       test "$#" -ge 2 || { usage >&2; exit 2; }
+      explicit_target=true
       TARGET=$2
       shift 2
       ;;
@@ -23,6 +25,17 @@ while test "$#" -gt 0; do
     *) printf 'Unknown argument: %s\n' "$1" >&2; usage >&2; exit 2 ;;
   esac
 done
+
+# Keep isolated legacy targets working without undoing the shared migration.
+if test "$explicit_target" = false || test "$TARGET" = "$HOME/.codex" || [[ "$TARGET" -ef "$HOME/.codex" ]]; then
+  case "$MODE" in
+    check) exec python3 "$REPO_ROOT/scripts/sync.py" --check ;;
+    dry-run) exec python3 "$REPO_ROOT/scripts/sync.py" --dry-run ;;
+    install)
+      printf '%s\n' 'The shared installer manages both clients. Preview with python3 scripts/sync.py --dry-run, then use --apply.' >&2
+      exit 2 ;;
+  esac
+fi
 
 SKILLS_DIR="$TARGET/skills"
 AGENTS_DIR="$TARGET/agents"

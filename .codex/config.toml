@@ -19,7 +19,7 @@ description = "Implements scoped schema, migration, and data-layer changes."
 config_file = "agents/database.toml"
 
 [agents.docs]
-description = "Updates documentation without changing code."
+description = "Updates documentation to reflect implemented behavior without changing code."
 config_file = "agents/docs.toml"
 
 [agents.frontend]

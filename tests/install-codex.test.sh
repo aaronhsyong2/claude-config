@@ -63,11 +63,20 @@ if ! test -x "$INSTALLER"; then
   exit 1
 fi
 
+# An environment override is a live profile, not an isolated legacy test target.
+custom_target=$(new_target)
+TEST_TARGETS="${TEST_TARGETS:-} $custom_target"
+if CODEX_HOME="$custom_target" "$INSTALLER" >/dev/null 2>&1 || test -e "$custom_target/AGENTS.md"; then
+  fail 'implicit custom CODEX_HOME is protected'
+else
+  pass 'implicit custom CODEX_HOME is protected'
+fi
+
 # Dry-run must describe work without creating the target or any children.
 dry_target=$(new_target)
 TEST_TARGETS="${TEST_TARGETS:-} $dry_target"
 rmdir "$dry_target"
-dry_output=$($INSTALLER --target "$dry_target" --dry-run 2>&1)
+dry_output=$("$INSTALLER" --target "$dry_target" --dry-run 2>&1)
 dry_status=$?
 if test "$dry_status" -eq 0; then
   pass 'dry-run exits successfully'
@@ -88,7 +97,7 @@ fi
 # Check mode reports drift but never repairs it.
 check_target=$(new_target)
 TEST_TARGETS="$TEST_TARGETS $check_target"
-check_output=$($INSTALLER --target "$check_target" --check 2>&1)
+check_output=$("$INSTALLER" --target "$check_target" --check 2>&1)
 check_status=$?
 if test "$check_status" -ne 0; then
   pass 'check mode exits non-zero when managed files are missing'
@@ -134,7 +143,7 @@ external_source=$(mktemp -d "${TMPDIR:-/tmp}/codex-external-test.XXXXXX")
 TEST_TARGETS="$TEST_TARGETS $external_source"
 ln -s "$external_source" "$install_target/skills/external-link"
 
-install_output=$($INSTALLER --target "$install_target" 2>&1)
+install_output=$("$INSTALLER" --target "$install_target" 2>&1)
 install_status=$?
 if test "$install_status" -eq 0; then
   pass 'install mode exits successfully'
@@ -211,7 +220,7 @@ else
 fi
 
 # A completed installation is clean according to the same read-only checker.
-post_check_output=$($INSTALLER --target "$install_target" --check 2>&1)
+post_check_output=$("$INSTALLER" --target "$install_target" --check 2>&1)
 post_check_status=$?
 if test "$post_check_status" -eq 0; then
   pass 'check mode succeeds after synchronization'

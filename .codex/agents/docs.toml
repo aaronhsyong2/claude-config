@@ -1,5 +1,5 @@
 name = "docs"
-description = "Updates documentation without changing code."
+description = "Updates documentation to reflect implemented behavior without changing code."
 sandbox_mode = "workspace-write"
 
 developer_instructions = """

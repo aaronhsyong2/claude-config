@@ -60,6 +60,7 @@ claude-config/
 │   ├── sensitive-path-guard.sh  # Blocks writes to .env, .ssh, credentials, etc.
 │   └── suggest-compact.js       # Optional PreToolUse compaction nudge (not wired by default)
 ├── skills/                    # Custom skills (directory format)
+│   ├── build-an-agent/        # Shared agent and skill authoring guidance
 │   ├── caveman/               # Compressed replies (vendored from the caveman plugin)
 │   │   ├── SKILL.md           # PATCHED: added the "With unslop" composition section
 │   │   └── LICENSE
@@ -153,11 +154,12 @@ claude-config/
 
 - [Claude Code](https://docs.anthropic.com/en/docs/claude-code) installed
 - GitHub CLI (`gh`) authenticated
+- Python 3.11 or newer for the installer
 
 ### Step 1: Clone this repo
 
 ```bash
-git clone https://github.com/ayong/claude-config.git ~/github/personal/claude-config
+git clone https://github.com/aaronhsyong2/claude-config.git ~/github/personal/claude-config
 ```
 
 ### Step 2: Install plugins
@@ -229,57 +231,44 @@ a server for the first time.
 > (`-32000: Connection closed`). It is deliberately not in the list above.
 > Remove it with `claude mcp remove railway-mcp-server` if it is still present.
 
-### Step 4: Copy config files
+### Step 4: Sync Claude Code and Codex
+
+Run from a trusted checkout. Both clients will use files from this working tree,
+including uncommitted edits. Review changes before pulling updates to executable hooks.
 
 ```bash
-REPO=~/github/personal/claude-config
-
-# Settings (permissions + the three wired hooks)
-cp "$REPO/settings.json" ~/.claude/settings.json
-
-# Global instructions
-cp "$REPO/CLAUDE.md" ~/.claude/CLAUDE.md
-
-# Rules
-cp -r "$REPO/rules/" ~/.claude/rules/
-
-# Hooks (sensitive-path guard, caveman activation, optional compaction nudge)
-mkdir -p ~/.claude/hooks && cp "$REPO/hooks/"* ~/.claude/hooks/
-
-# Custom skills
-mkdir -p ~/.claude/skills && cp -r "$REPO/skills/"* ~/.claude/skills/
-
-# Domain agents + vendored review specialists
-mkdir -p ~/.claude/agents && cp -r "$REPO/agents/"* ~/.claude/agents/
-
-# Custom commands
-mkdir -p ~/.claude/commands && cp -r "$REPO/commands/"* ~/.claude/commands/
+cd ~/github/personal/claude-config
+python3 scripts/sync.py --dry-run
+python3 scripts/sync.py --apply
+python3 scripts/sync.py --check
 ```
 
-**Optional: the `visual-*` skills.** `visual-plan`, `visual-recap`, and
-`visual-docs` are tracked here but not installed on every machine. To skip them:
+Review conflicts individually. To replace a reviewed local copy, append
+`--adopt .claude/skills/build-an-agent` to the apply command, substituting
+the home-relative path shown in the preview. Run `python3 scripts/sync.py --rollback`
+to undo the last applied change. Backups live under
+`~/.local/state/claude-config-sync/<run>/`. An unchanged apply creates no new backup.
+Use the default client directories on macOS or Linux. The installer refuses
+custom client roots when targeting the current home.
 
-```bash
-rm -rf ~/.claude/skills/visual-{plan,recap,docs}
-rm -f  ~/.claude/commands/visual-{plan,recap,docs}.md
-```
+Rollback stops if a managed file changed after installation. Save the newer file
+outside the managed directories, move it aside, then retry rollback and merge
+any newer local settings back into the restored copy.
 
-`visual-docs` also needs a one-time `npm install` in its `scripts/` directory
-before it will run, so leaving it out costs nothing if you are not using it.
+When retiring a Codex role, also review and remove its generated file in
+`~/.codex/agents/` and its matching `[agents.<name>]` registration from
+`~/.codex/config.toml`. Sync leaves unlisted roles alone, so a clean check
+does not detect retired roles.
 
-### Step 5: Fix paths in settings.json
+Global instructions keep local additions outside the managed block. Put new personal
+instructions below its end marker. Generated Codex roles embed the Markdown role
+body and Codex-specific constraints. Edit those sources here and rerun sync.
 
-The committed `settings.json` hardcodes macOS paths (`/Users/ayong`). After copying, rewrite them to your home directory.
+New homes receive the settings templates. Existing homes retain their preferences,
+with missing Claude hooks added and tracked Codex role registrations refreshed.
+Review the permission list in `settings.json` before a fresh install.
 
-```bash
-# macOS:
-sed -i '' "s|/Users/ayong|$HOME|g" ~/.claude/settings.json
-# Linux:
-sed -i "s|/Users/ayong|$HOME|g" ~/.claude/settings.json
-```
-
-`settings.json` references three hooks by absolute path, all shipped in `hooks/`,
-so Step 4 plus the `sed` above are all that is needed:
+### Step 5: Check hooks
 
 | Hook | Event |
 |------|-------|
@@ -308,7 +297,7 @@ Start a new Claude Code session and check:
 
 Caveman mode should announce itself in the first turn's context. If it does not,
 check that `settings.json` points at `~/.claude/hooks/caveman-activate.js` with
-the path rewritten by Step 5, and that `~/.claude/skills/caveman/SKILL.md` exists
+the correct hook path for this machine, and that `~/.claude/skills/caveman/SKILL.md` exists
 — the hook reads it at runtime and silently falls back to a shorter built-in
 ruleset when it is missing.
 
@@ -320,31 +309,16 @@ node ~/.claude/hooks/caveman-activate.js | head -1   # -> CAVEMAN MODE ACTIVE �
 
 ## Codex Setup
 
-The tracked `.codex/` directory contains a portable Codex baseline, thin agent
-and command adapters, and no credentials or machine-specific paths. For an
-existing config, the installer manages multi-agent discovery and role registry
-keys while preserving its machine-specific top-level settings. Shared
-skills remain canonical under `skills/`; the installer links them into Codex so
-repo edits cannot silently drift from the installed versions.
+Step 4 installs the shared skills under `~/.agents/skills/` and `~/.claude/skills/`.
+The Codex command adapters in `.codex/skills/` use the same Codex discovery path.
+Keep the checkout at a stable location. Run sync after adding or removing a skill,
+changing global instructions, or editing a role. Restart clients after installation.
 
-Preview changes, synchronize, and verify:
+Keep project trust, profiles, plugins, credentials and other machine settings local.
+Claude hooks run in Claude Code. Codex uses its own sandbox and approval controls.
 
-```bash
-./scripts/install-codex.sh --dry-run
-./scripts/install-codex.sh
-./scripts/install-codex.sh --check
-bash tests/install-codex.test.sh
-```
-
-The installer preserves unrelated Codex content. When a repo-managed skill or
-role already exists, it moves the old version into a timestamped directory under
-`~/.codex/backups/` before replacing it with a link to this repo.
-
-Keep runtime-only settings in `~/.codex/config.toml`: notification application
-paths, project trust, profiles, plugins, OAuth state, and the local Obsidian vault
-path. Claude hooks do not execute in Codex; Codex uses its sandbox, approval
-policy, and `.codex/AGENTS.md` safety instructions instead. Caveman is available
-as an explicit skill rather than injected at session start.
+The old `scripts/install-codex.sh` supports isolated legacy targets only. Its default
+check and preview use the shared installer. Use the explicit shared apply command above.
 
 ## Workflow Pipeline
 
@@ -376,12 +350,12 @@ Review side:
 
 | Source | Skills | Install Method |
 |--------|--------|----------------|
-| **This repo (own)** | `/pick-up`, `/learn-obsidian`, `/obsidian`, `/plan-tasks`, `/project-docs`, `/to-pr-plan`, `/prp-plan-team`, `/prp-implement-team`, `/write-a-skill`, `/zoom-out` + 15 agents | Copy to `~/.claude/` |
-| **Agent-Native** | `/visual-plan`, `/visual-recap`, `/visual-docs` | Copy to `~/.claude/`; `visual-docs` needs a one-time `npm install` in `skills/visual-docs/scripts/`. Refresh with `npx @agent-native/core@latest skills update <name>` |
-| **This repo (vendored, ECC)** | `/ecc-code-review`, `/ecc-review-pr`, `/strategic-compact` | Copy to `~/.claude/` |
-| **This repo (vendored, Matt Pocock)** | `/triage`, `/to-spec`, `/to-tickets`, `/diagnosing-bugs`, `/grill-with-docs`, `/grilling`, `/domain-modeling`, `/codebase-design`, `/improve-codebase-architecture`, `/tdd`, `/wayfinder`, `/prototype`, `/research`, `/resolving-merge-conflicts`, `/writing-for-agents` | Copy to `~/.claude/` — see below |
-| **This repo (vendored, pstack)** | `/why`, `/how`, `/blast-radius`, `/show-me-your-work` + the `unslop` rule | Copy to `~/.claude/` — see below |
-| **This repo (vendored, caveman)** | `/caveman`, `/caveman-commit`, `/caveman-review`, `/caveman-compress`, `/caveman-help` | Copy to `~/.claude/` — needs `hooks/caveman-*.js` and the two `settings.json` hook entries |
+| **This repo (own)** | `/pick-up`, `/learn-obsidian`, `/obsidian`, `/plan-tasks`, `/project-docs`, `/to-pr-plan`, `/prp-plan-team`, `/prp-implement-team`, `/write-a-skill`, `/zoom-out` + 15 agents | Sync in Step 4 |
+| **Agent-Native** | `/visual-plan`, `/visual-recap`, `/visual-docs` | Sync in Step 4; `visual-docs` needs a one-time `npm install` in `skills/visual-docs/scripts/`. Refresh with `npx @agent-native/core@latest skills update <name>` |
+| **This repo (vendored, ECC)** | `/ecc-code-review`, `/ecc-review-pr`, `/strategic-compact` | Sync in Step 4 |
+| **This repo (vendored, Matt Pocock)** | `/triage`, `/to-spec`, `/to-tickets`, `/diagnosing-bugs`, `/grill-with-docs`, `/grilling`, `/domain-modeling`, `/codebase-design`, `/improve-codebase-architecture`, `/tdd`, `/wayfinder`, `/prototype`, `/research`, `/resolving-merge-conflicts`, `/writing-for-agents` | Sync in Step 4 — see below |
+| **This repo (vendored, pstack)** | `/why`, `/how`, `/blast-radius`, `/show-me-your-work` + the `unslop` rule | Sync in Step 4 — see below |
+| **This repo (vendored, caveman)** | `/caveman`, `/caveman-commit`, `/caveman-review`, `/caveman-compress`, `/caveman-help` | Sync in Step 4 — needs `hooks/caveman-*.js` and the two `settings.json` hook entries |
 | **Matt Pocock (external)** | `/setup-matt-pocock-skills` | Still symlinked from `~/.agents/skills/` — run per repo before the engineering flows |
 
 ## Upstream Sources
@@ -428,12 +402,18 @@ The two Anthropic marketplaces (`claude-plugins-official`, `claude-code-plugins`
 remain registered. They install nothing on their own and keep
 `claude plugin install` working if a plugin is ever wanted again.
 
+### Shared agent authoring skill
+
+[`build-an-agent`](skills/build-an-agent/SKILL.md) and its references now live
+in this repo. Both clients use the same references.
+
+See the [sync review](docs/reference/agent-sync.md) for migration priorities.
+
 ### External symlinks — managed outside this repo
 
 | Path | Source | Provides |
 |------|--------|----------|
 | `~/.claude/skills/setup-matt-pocock-skills` | `~/.agents/skills/` | Per-repo config for the engineering pipeline. Run once per repo |
-| `~/.claude/skills/build-an-agent` | `~/.config/agents/` | House style for authoring agents and skills |
 
 ### Referenced but not adopted
 
@@ -529,15 +509,8 @@ Present in `~/.claude/` on this machine, deliberately absent from the repo:
 
 | Path | Why |
 |------|-----|
-| `skills/build-an-agent` | Symlink to `~/.config/agents/`, managed there |
 | `skills/setup-matt-pocock-skills` | Symlink to `~/.agents/skills/`, run once per repo |
 | One project-specific pre-deploy skill | Names a client project; the repo is project-agnostic |
-
-### Tracked here but not installed on this machine
-
-`visual-plan`, `visual-recap`, and `visual-docs` (skills and command wrappers).
-They came in from another machine and are kept in the repo, but not installed
-here. See the note in [Step 4](#step-4-copy-config-files).
 
 ### Removed hard dependencies
 
